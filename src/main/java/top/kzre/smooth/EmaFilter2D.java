@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class EmaFilter2D implements Filter2D {
 
+    private static final EmaFilter2D INSTANCE = new EmaFilter2D();
+
+    private EmaFilter2D() {}
+
+    public static EmaFilter2D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(double alpha, double initX, double initY) {
         return new Ema2DState(alpha, initX, initY);
     }
@@ -24,7 +32,6 @@ public class EmaFilter2D implements Filter2D {
         double lastX, lastY;
 
         Ema2DState(double alpha, double initX, double initY) {
-            // 注意：EmaFilter1D.State 是 public static class，可以直接 new
             this.emaX = new EmaFilter1D.State(alpha, initX);
             this.emaY = new EmaFilter1D.State(alpha, initY);
             this.lastX = initX;

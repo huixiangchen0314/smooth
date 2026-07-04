@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class SmaFilter1D implements Filter1D {
 
+    private static final SmaFilter1D INSTANCE = new SmaFilter1D();
+
+    private SmaFilter1D() {}
+
+    public static SmaFilter1D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(int windowSize) {
         return new State(windowSize);
     }
@@ -9,7 +17,6 @@ public class SmaFilter1D implements Filter1D {
     @Override
     public double filter(double value, FilterState state) {
         State s = (State) state;
-        // 循环缓冲区
         s.buffer[s.index] = value;
         s.index = (s.index + 1) % s.window;
         if (s.count < s.window) s.count++;

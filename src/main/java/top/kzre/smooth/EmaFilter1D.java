@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class EmaFilter1D implements Filter1D {
 
+    private static final EmaFilter1D INSTANCE = new EmaFilter1D();
+
+    private EmaFilter1D() {}
+
+    public static EmaFilter1D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(double alpha, double initialValue) {
         return new State(alpha, initialValue);
     }

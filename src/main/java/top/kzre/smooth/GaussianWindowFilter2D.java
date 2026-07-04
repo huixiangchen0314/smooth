@@ -3,9 +3,10 @@ package top.kzre.smooth;
 public class GaussianWindowFilter2D implements Filter2D {
 
     private final int window;
-    private final double[] weights; // 预计算的权重（对称，最新点对应中心）
+    private final double[] weights;
 
-    public GaussianWindowFilter2D(int window, double sigma) {
+    // 私有构造器，强制通过 newInstance 创建
+    private GaussianWindowFilter2D(int window, double sigma) {
         this.window = window;
         this.weights = new double[window];
         double sum = 0;
@@ -20,6 +21,10 @@ public class GaussianWindowFilter2D implements Filter2D {
         }
     }
 
+    public static GaussianWindowFilter2D newInstance(int window, double sigma) {
+        return new GaussianWindowFilter2D(window, sigma);
+    }
+
     public static FilterState newState(int window) {
         return new State(window);
     }
@@ -27,20 +32,17 @@ public class GaussianWindowFilter2D implements Filter2D {
     @Override
     public double filter(double x, double y, FilterState filterState) {
         State s = (State) filterState;
-        // 循环缓冲区
         s.xBuf[s.index] = x;
         s.yBuf[s.index] = y;
         s.index = (s.index + 1) % s.window;
         if (s.count < s.window) s.count++;
 
-        // 二维加权平均
         double weightedX = 0, weightedY = 0;
         double weightSum = 0;
         int used = s.count;
         for (int i = 0; i < used; i++) {
-            // 从最新到最旧遍历
             int idx = (s.index - 1 - i + s.window) % s.window;
-            double w = weights[window - 1 - i]; // 最新点对应最大权重
+            double w = weights[window - 1 - i];
             weightedX += w * s.xBuf[idx];
             weightedY += w * s.yBuf[idx];
             weightSum += w;
@@ -71,6 +73,7 @@ public class GaussianWindowFilter2D implements Filter2D {
             this.index = 0;
             this.count = 0;
         }
+
         public double getFilteredX() { return filteredX; }
         public double getFilteredY() { return filteredY; }
     }

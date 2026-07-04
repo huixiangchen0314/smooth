@@ -2,13 +2,21 @@ package top.kzre.smooth;
 
 public class AdaptiveEmaFilter2D implements Filter2D {
 
+    private static final AdaptiveEmaFilter2D INSTANCE = new AdaptiveEmaFilter2D();
+
+    private AdaptiveEmaFilter2D() {}
+
+    public static AdaptiveEmaFilter2D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(double baseAlpha, double sensitivity, double initX, double initY) {
         AdaptiveEmaFilter1D.State ax = (AdaptiveEmaFilter1D.State) AdaptiveEmaFilter1D.newState(baseAlpha, sensitivity, initX);
         AdaptiveEmaFilter1D.State ay = (AdaptiveEmaFilter1D.State) AdaptiveEmaFilter1D.newState(baseAlpha, sensitivity, initY);
         return new AdEma2DState(ax, ay);
     }
 
-    private final AdaptiveEmaFilter1D adEma = new AdaptiveEmaFilter1D();
+    private final AdaptiveEmaFilter1D adEma = AdaptiveEmaFilter1D.instance();
 
     @Override
     public double filter(double x, double y, FilterState state) {

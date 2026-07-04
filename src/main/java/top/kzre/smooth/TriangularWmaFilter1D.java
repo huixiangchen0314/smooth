@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class TriangularWmaFilter1D implements Filter1D {
 
+    private static final TriangularWmaFilter1D INSTANCE = new TriangularWmaFilter1D();
+
+    private TriangularWmaFilter1D() {}
+
+    public static TriangularWmaFilter1D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(int windowSize) {
         return new State(windowSize);
     }

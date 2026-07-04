@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class SmaFilter2D implements Filter2D {
 
+    private static final SmaFilter2D INSTANCE = new SmaFilter2D();
+
+    private SmaFilter2D() {}
+
+    public static SmaFilter2D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(int windowSize) {
         return new State(windowSize);
     }
@@ -45,6 +53,7 @@ public class SmaFilter2D implements Filter2D {
             this.index = 0;
             this.count = 0;
         }
+
         public double getFilteredX() { return filteredX; }
         public double getFilteredY() { return filteredY; }
     }

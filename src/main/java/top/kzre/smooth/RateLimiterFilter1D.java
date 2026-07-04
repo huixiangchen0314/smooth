@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class RateLimiterFilter1D implements Filter1D {
 
+    private static final RateLimiterFilter1D INSTANCE = new RateLimiterFilter1D();
+
+    private RateLimiterFilter1D() {}
+
+    public static RateLimiterFilter1D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(double maxStep) {
         return new State(maxStep, Double.NaN);
     }

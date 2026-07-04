@@ -2,6 +2,14 @@ package top.kzre.smooth;
 
 public class RateLimiterFilter2D implements Filter2D {
 
+    private static final RateLimiterFilter2D INSTANCE = new RateLimiterFilter2D();
+
+    private RateLimiterFilter2D() {}
+
+    public static RateLimiterFilter2D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(double maxStep) {
         return new Rate2DState(maxStep);
     }

@@ -1,6 +1,14 @@
 package top.kzre.smooth;
 
 public class CableFilter2D implements Filter2D {
+    private static final CableFilter2D INSTANCE = new CableFilter2D();
+
+    private CableFilter2D() {}
+
+    public static CableFilter2D instance() {
+        return INSTANCE;
+    }
+
 
     public static FilterState newState(double alpha) {
         return new CableState(alpha);

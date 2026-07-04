@@ -2,6 +2,15 @@ package top.kzre.smooth;
 
 public class DemaFilter1D implements Filter1D {
 
+    private static final DemaFilter1D INSTANCE = new DemaFilter1D();
+
+    private DemaFilter1D() {}
+
+    public static DemaFilter1D instance() {
+        return INSTANCE;
+    }
+
+
     public static FilterState newState(double alpha, double initialValue) {
         return new State(alpha, initialValue);
     }

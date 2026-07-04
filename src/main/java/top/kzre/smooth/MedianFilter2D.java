@@ -4,6 +4,14 @@ import java.util.Arrays;
 
 public class MedianFilter2D implements Filter2D {
 
+    private static final MedianFilter2D INSTANCE = new MedianFilter2D();
+
+    private MedianFilter2D() {}
+
+    public static MedianFilter2D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(int windowSize) {
         return new State(windowSize);
     }
@@ -16,7 +24,6 @@ public class MedianFilter2D implements Filter2D {
         s.index = (s.index + 1) % s.window;
         if (s.count < s.window) s.count++;
 
-        // 复制当前窗口数据
         double[] xs = Arrays.copyOf(s.xBuf, s.count);
         double[] ys = Arrays.copyOf(s.yBuf, s.count);
         Arrays.sort(xs);
@@ -53,6 +60,7 @@ public class MedianFilter2D implements Filter2D {
             this.index = 0;
             this.count = 0;
         }
+
         public double getFilteredX() { return filteredX; }
         public double getFilteredY() { return filteredY; }
     }

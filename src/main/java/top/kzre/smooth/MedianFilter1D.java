@@ -4,6 +4,14 @@ import java.util.Arrays;
 
 public class MedianFilter1D implements Filter1D {
 
+    private static final MedianFilter1D INSTANCE = new MedianFilter1D();
+
+    private MedianFilter1D() {}
+
+    public static MedianFilter1D instance() {
+        return INSTANCE;
+    }
+
     public static FilterState newState(int windowSize) {
         return new State(windowSize);
     }

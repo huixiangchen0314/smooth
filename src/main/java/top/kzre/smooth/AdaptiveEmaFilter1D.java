@@ -2,6 +2,15 @@ package top.kzre.smooth;
 
 public class AdaptiveEmaFilter1D implements Filter1D {
 
+    private static final AdaptiveEmaFilter1D INSTANCE = new AdaptiveEmaFilter1D();
+
+    private AdaptiveEmaFilter1D() {}
+
+    public static AdaptiveEmaFilter1D instance() {
+        return INSTANCE;
+    }
+
+
     public static FilterState newState(double baseAlpha, double sensitivity, double initialValue) {
         return new State(baseAlpha, sensitivity, initialValue);
     }
