@@ -16,7 +16,8 @@ public class RateLimiterFilter2D extends Value2DWrapper implements Filter2D {
     }
 
     public static RateLimiterFilter2D newInstance(double maxStep, double initX, double initY) {
-        DefaultValue2D init = new DefaultValue2D(initX, initY, 0.0);
+        // 初始滤波输出等于初始输入
+        DefaultValue2D init = new DefaultValue2D(initX, initY, initX, initY);
         return new RateLimiterFilter2D(init, maxStep, initX, initY);
     }
 
@@ -32,8 +33,8 @@ public class RateLimiterFilter2D extends Value2DWrapper implements Filter2D {
         }
         double newLastX = lastX + dx;
         double newLastY = lastY + dy;
-        double speed = Math.hypot(dx, dy);
-        DefaultValue2D newValue = new DefaultValue2D(x, y, speed);
+        // 新的 Value2D：输入为 (x,y)，滤波输出为 (newLastX, newLastY)
+        DefaultValue2D newValue = new DefaultValue2D(x, y, newLastX, newLastY);
         return new RateLimiterFilter2D(newValue, maxStep, newLastX, newLastY);
     }
 }
