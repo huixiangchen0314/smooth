@@ -21,15 +21,14 @@ public class CompositeFilter2D extends Value2DWrapper implements Filter2D {
     /**
      * 使用两个已初始化的一维滤波器创建二维滤波器。
      *
-     * @param fx     x 通道滤波器（已含初始状态）
-     * @param fy     y 通道滤波器（已含初始状态）
-     * @param initX  初始 x 坐标（用于初始化 Value2D 的输入和输出）
-     * @param initY  初始 y 坐标
+     * @param fx     x 通道滤波器
+     * @param fy     y 通道滤波器
      * @return 组合滤波器实例
      */
-    public static CompositeFilter2D newInstance(Filter1D fx, Filter1D fy,
-                                                double initX, double initY) {
-        double filteredX = fx.getValue(); // 一维滤波器已用 initX 初始化，输出 = initX
+    public static CompositeFilter2D newInstance(Filter1D fx, Filter1D fy) {
+        double initX = fx.getInput();
+        double initY = fy.getInput();
+        double filteredX = fx.getValue();
         double filteredY = fy.getValue();
         DefaultValue2D initValue = new DefaultValue2D(initX, initY, filteredX, filteredY);
         return new CompositeFilter2D(initValue, fx, fy);
@@ -41,45 +40,51 @@ public class CompositeFilter2D extends Value2DWrapper implements Filter2D {
                                                      double initX, double initY) {
         AdaptiveEmaFilter1D fx = AdaptiveEmaFilter1D.newInstance(baseAlpha, sensitivity, initX);
         AdaptiveEmaFilter1D fy = AdaptiveEmaFilter1D.newInstance(baseAlpha, sensitivity, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newButterworth2D(double cutoff, double sampleRate,
                                                      double initX, double initY) {
         Butterworth2Filter1D fx = Butterworth2Filter1D.newInstance(cutoff, sampleRate, initX);
         Butterworth2Filter1D fy = Butterworth2Filter1D.newInstance(cutoff, sampleRate, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newCable2D(double alpha, double initX, double initY) {
         CableFilter1D fx = CableFilter1D.newInstance(alpha, initX);
         CableFilter1D fy = CableFilter1D.newInstance(alpha, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
+    }
+
+    public static CompositeFilter2D newCable2D(double alpha) {
+        CableFilter1D fx = CableFilter1D.newInstance(alpha);
+        CableFilter1D fy = CableFilter1D.newInstance(alpha);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newDema2D(double alpha, double initX, double initY) {
         DemaFilter1D fx = DemaFilter1D.newInstance(alpha, initX);
         DemaFilter1D fy = DemaFilter1D.newInstance(alpha, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newEma2D(double alpha, double initX, double initY) {
         EmaFilter1D fx = EmaFilter1D.newInstance(alpha, initX);
         EmaFilter1D fy = EmaFilter1D.newInstance(alpha, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newKalman2D(double processNoise, double measurementNoise,
                                                 double initX, double initY, double initError) {
         KalmanFilter1D fx = KalmanFilter1D.newInstance(processNoise, measurementNoise, initX, initError);
         KalmanFilter1D fy = KalmanFilter1D.newInstance(processNoise, measurementNoise, initY, initError);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newMedian2D(int windowSize, double initX, double initY) {
         MedianFilter1D fx = MedianFilter1D.newInstance(windowSize, initX);
         MedianFilter1D fy = MedianFilter1D.newInstance(windowSize, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     /**
@@ -89,26 +94,26 @@ public class CompositeFilter2D extends Value2DWrapper implements Filter2D {
     public static CompositeFilter2D newRateLimiter2D(double maxStep, double initX, double initY) {
         RateLimiterFilter1D fx = RateLimiterFilter1D.newInstance(maxStep, initX);
         RateLimiterFilter1D fy = RateLimiterFilter1D.newInstance(maxStep, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newSma2D(int windowSize, double initX, double initY) {
         SmaFilter1D fx = SmaFilter1D.newInstance(windowSize, initX);
         SmaFilter1D fy = SmaFilter1D.newInstance(windowSize, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newTriangularWma2D(int windowSize, double initX, double initY) {
         TriangularWmaFilter1D fx = TriangularWmaFilter1D.newInstance(windowSize, initX);
         TriangularWmaFilter1D fy = TriangularWmaFilter1D.newInstance(windowSize, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     public static CompositeFilter2D newGaussianWindow2D(int window, double sigma,
                                                         double initX, double initY) {
         GaussianWindowFilter1D fx = GaussianWindowFilter1D.newInstance(window, sigma, initX);
         GaussianWindowFilter1D fy = GaussianWindowFilter1D.newInstance(window, sigma, initY);
-        return newInstance(fx, fy, initX, initY);
+        return newInstance(fx, fy);
     }
 
     // ==================== Filter2D 实现 ====================
