@@ -26,11 +26,7 @@ public class CompositeFilter2D extends Value2DWrapper implements Filter2D {
      * @return 组合滤波器实例
      */
     public static CompositeFilter2D newInstance(Filter1D fx, Filter1D fy) {
-        double initX = fx.getInput();
-        double initY = fy.getInput();
-        double filteredX = fx.getValue();
-        double filteredY = fy.getValue();
-        DefaultValue2D initValue = new DefaultValue2D(initX, initY, filteredX, filteredY);
+        CompositeValue2D initValue = new CompositeValue2D(fx, fy);
         return new CompositeFilter2D(initValue, fx, fy);
     }
 
@@ -120,6 +116,7 @@ public class CompositeFilter2D extends Value2DWrapper implements Filter2D {
 
     @Override
     public CompositeFilter2D filter(double x, double y) {
+
         Filter1D newFx = fx.filter(x);
         Filter1D newFy = fy.filter(y);
         double filteredX = newFx.getValue();
