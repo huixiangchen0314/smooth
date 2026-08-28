@@ -20,8 +20,17 @@ public class CableFilter1D extends Value1DWrapper implements Filter1D {
         return new CableFilter1D(alpha, init, init);
     }
 
+    public static CableFilter1D newInstance(double alpha) {
+        return new CableFilter1D(alpha, null, null);
+    }
+
+
     @Override
     public CableFilter1D filter(double value) {
+        if (this.value == null && this.prevValue == null){
+            Value1D newValue = new DefaultValue1D(value, value);
+            return new CableFilter1D(alpha, newValue, newValue);
+        }
         double prevOut = prevValue.getValue();
         double out = prevOut + alpha * (value - prevOut);
         Value1D newValue = new DefaultValue1D(value, out);
