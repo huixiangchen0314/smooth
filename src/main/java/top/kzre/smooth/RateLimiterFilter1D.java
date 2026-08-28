@@ -1,44 +1,34 @@
 package top.kzre.smooth;
 
-public class RateLimiterFilter1D implements Filter1D {
+public class RateLimiterFilter1D extends Value1DWrapper implements Filter1D {
 
-    private static final RateLimiterFilter1D INSTANCE = new RateLimiterFilter1D();
+    private final double maxStep;
+    private final Value1D prevValue; // 存储上一次的完整状态（输入/输出），使用 getValue() 获取上一次输出
 
-    private RateLimiterFilter1D() {}
-
-    public static RateLimiterFilter1D instance() {
-        return INSTANCE;
+    private RateLimiterFilter1D(double maxStep, Value1D value, Value1D prevValue) {
+        super(value);
+        this.maxStep = maxStep;
+        this.prevValue = prevValue;
     }
 
-    public static FilterState newState(double maxStep) {
-        return new State(maxStep, Double.NaN);
+    public static RateLimiterFilter1D newInstance(double maxStep, double initialValue) {
+        Value1D init = new DefaultValue1D(initialValue, initialValue);
+        return new RateLimiterFilter1D(maxStep, init, init);
     }
 
     @Override
-    public double filter(double value, FilterState state) {
-        State s = (State) state;
-        if (Double.isNaN(s.last)) {
-            s.last = value;
-            return value;
-        }
-        double step = value - s.last;
-        if (step > s.maxStep) {
-            s.last += s.maxStep;
-        } else if (step < -s.maxStep) {
-            s.last -= s.maxStep;
+    public RateLimiterFilter1D filter(double value) {
+        double lastOut = prevValue.getValue();
+        double step = value - lastOut;
+        double out;
+        if (step > maxStep) {
+            out = lastOut + maxStep;
+        } else if (step < -maxStep) {
+            out = lastOut - maxStep;
         } else {
-            s.last = value;
+            out = value;
         }
-        return s.last;
-    }
-
-    public static class State implements FilterState {
-        final double maxStep;
-        double last;
-
-        State(double maxStep, double initial) {
-            this.maxStep = maxStep;
-            this.last = initial;
-        }
+        Value1D newValue = new DefaultValue1D(value, out);
+        return new RateLimiterFilter1D(maxStep, newValue, this.value);
     }
 }

@@ -1,45 +1,34 @@
 package top.kzre.smooth;
 
-public class AdaptiveEmaFilter1D implements Filter1D {
+public class AdaptiveEmaFilter1D extends Value1DWrapper implements Filter1D {
 
-    private static final AdaptiveEmaFilter1D INSTANCE = new AdaptiveEmaFilter1D();
+    private final double baseAlpha;
+    private final double sensitivity;
 
-    private AdaptiveEmaFilter1D() {}
-
-    public static AdaptiveEmaFilter1D instance() {
-        return INSTANCE;
+    public AdaptiveEmaFilter1D(double baseAlpha, double sensitivity, Value1D value) {
+        super(value);
+        this.baseAlpha = baseAlpha;
+        this.sensitivity = sensitivity;
     }
 
+    public static AdaptiveEmaFilter1D newInstance(double baseAlpha, double sensitivity) {
+        return new AdaptiveEmaFilter1D(baseAlpha, sensitivity, DefaultValue1D.ZERO);
+    }
 
-    public static FilterState newState(double baseAlpha, double sensitivity, double initialValue) {
-        return new State(baseAlpha, sensitivity, initialValue);
+    public static AdaptiveEmaFilter1D newInstance(double baseAlpha, double sensitivity, double initValue) {
+        return new AdaptiveEmaFilter1D(baseAlpha, sensitivity, new DefaultValue1D(initValue, initValue));
     }
 
     @Override
-    public double filter(double value, FilterState state) {
-        State s = (State) state;
+    public AdaptiveEmaFilter1D filter(double value) {
         // 计算变化率，调整alpha
-        double diff = Math.abs(value - s.lastRaw);
-        double factor = Math.min(1.0, diff * s.sensitivity);
-        double alpha = s.baseAlpha + (1.0 - s.baseAlpha) * factor; // 变化越大，alpha越大（响应快）
+        double diff = Math.abs(value - this.value.getInput());
+        double factor = Math.min(1.0, diff * sensitivity);
+        double alpha = baseAlpha + (1.0 - baseAlpha) * factor; // 变化越大，alpha越大（响应快）
+        double filtered = alpha * value + (1.0 - alpha) * this.value.getValue();
 
-        double filtered = alpha * value + (1.0 - alpha) * s.lastFiltered;
-        s.lastRaw = value;
-        s.lastFiltered = filtered;
-        return filtered;
+        return new AdaptiveEmaFilter1D(baseAlpha, sensitivity,
+                new DefaultValue1D(value, filtered));
     }
 
-    public static class State implements FilterState {
-        final double baseAlpha;
-        final double sensitivity;
-        double lastRaw;
-        double lastFiltered;
-
-        State(double baseAlpha, double sensitivity, double initial) {
-            this.baseAlpha = baseAlpha;
-            this.sensitivity = sensitivity;
-            this.lastRaw = initial;
-            this.lastFiltered = initial;
-        }
-    }
 }

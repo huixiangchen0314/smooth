@@ -1,48 +1,52 @@
 package top.kzre.smooth;
 
-public class TriangularWmaFilter1D implements Filter1D {
+import java.util.Arrays;
 
-    private static final TriangularWmaFilter1D INSTANCE = new TriangularWmaFilter1D();
+public class TriangularWmaFilter1D extends Value1DWrapper implements Filter1D {
 
-    private TriangularWmaFilter1D() {}
+    private final int windowSize;
+    private final double[] buffer;
+    private final int index;
+    private final int count;
 
-    public static TriangularWmaFilter1D instance() {
-        return INSTANCE;
+    private TriangularWmaFilter1D(int windowSize, double[] buffer, int index, int count, Value1D value) {
+        super(value);
+        this.windowSize = windowSize;
+        this.buffer = buffer;
+        this.index = index;
+        this.count = count;
     }
 
-    public static FilterState newState(int windowSize) {
-        return new State(windowSize);
+    public static TriangularWmaFilter1D newInstance(int windowSize) {
+        return newInstance(windowSize, 0.0);
+    }
+
+    public static TriangularWmaFilter1D newInstance(int windowSize, double initialValue) {
+        double[] buf = new double[windowSize];
+        Arrays.fill(buf, initialValue);
+        Value1D init = new DefaultValue1D(initialValue, initialValue);
+        return new TriangularWmaFilter1D(windowSize, buf, 0, windowSize, init);
     }
 
     @Override
-    public double filter(double value, FilterState state) {
-        State s = (State) state;
-        s.buffer[s.index] = value;
-        s.index = (s.index + 1) % s.window;
-        if (s.count < s.window) s.count++;
+    public TriangularWmaFilter1D filter(double value) {
+        double[] newBuf = Arrays.copyOf(buffer, windowSize);
+        newBuf[index] = value;
+        int newIndex = (index + 1) % windowSize;
+        int newCount = count < windowSize ? count + 1 : windowSize;
 
         double weightedSum = 0.0;
         double weightSum = 0.0;
-        for (int i = 0; i < s.count; i++) {
-            int idx = (s.index - 1 - i + s.window) % s.window;  // 最近的在最后
-            double w = i + 1; // 线性递增权重
-            weightedSum += w * s.buffer[idx];
+        // 按逆序取数据（最近的在最后），权重从1递增
+        for (int i = 0; i < newCount; i++) {
+            int idx = (newIndex - 1 - i + windowSize) % windowSize;
+            double w = i + 1;
+            weightedSum += w * newBuf[idx];
             weightSum += w;
         }
-        return weightedSum / weightSum;
-    }
+        double avg = weightedSum / weightSum;
 
-    public static class State implements FilterState {
-        final int window;
-        final double[] buffer;
-        int index;
-        int count;
-
-        State(int window) {
-            this.window = window;
-            this.buffer = new double[window];
-            this.index = 0;
-            this.count = 0;
-        }
+        Value1D newValue = new DefaultValue1D(value, avg);
+        return new TriangularWmaFilter1D(windowSize, newBuf, newIndex, newCount, newValue);
     }
 }

@@ -1,40 +1,33 @@
 package top.kzre.smooth;
 
-public class DemaFilter1D implements Filter1D {
+public class DemaFilter1D extends Value1DWrapper implements Filter1D {
 
-    private static final DemaFilter1D INSTANCE = new DemaFilter1D();
+    private final double alpha;
+    private final double ema1Prev;
+    private final double ema2Prev;
 
-    private DemaFilter1D() {}
-
-    public static DemaFilter1D instance() {
-        return INSTANCE;
+    private DemaFilter1D(double alpha, Value1D value, double ema1Prev, double ema2Prev) {
+        super(value);
+        this.alpha = alpha;
+        this.ema1Prev = ema1Prev;
+        this.ema2Prev = ema2Prev;
     }
 
-
-    public static FilterState newState(double alpha, double initialValue) {
-        return new State(alpha, initialValue);
+    /**
+     * 创建具有指定平滑因子和初始值的 DEMA 滤波器。
+     * 初始 ema1 = ema2 = initialValue，初始输出 = initialValue。
+     */
+    public static DemaFilter1D newInstance(double alpha, double initialValue) {
+        Value1D init = new DefaultValue1D(initialValue, initialValue);
+        return new DemaFilter1D(alpha, init, initialValue, initialValue);
     }
 
     @Override
-    public double filter(double value, FilterState state) {
-        State s = (State) state;
-        // 第一层EMA
-        s.ema1 = s.alpha * value + (1.0 - s.alpha) * s.ema1;
-        // 第二层EMA（对ema1再次平滑）
-        s.ema2 = s.alpha * s.ema1 + (1.0 - s.alpha) * s.ema2;
-        // DEMA = 2*EMA1 - EMA2
-        return 2.0 * s.ema1 - s.ema2;
-    }
-
-    public static class State implements FilterState {
-        final double alpha;
-        double ema1;
-        double ema2;
-
-        State(double alpha, double initial) {
-            this.alpha = alpha;
-            this.ema1 = initial;
-            this.ema2 = initial;
-        }
+    public DemaFilter1D filter(double value) {
+        double ema1 = alpha * value + (1.0 - alpha) * ema1Prev;
+        double ema2 = alpha * ema1 + (1.0 - alpha) * ema2Prev;
+        double out = 2.0 * ema1 - ema2;
+        Value1D newValue = new DefaultValue1D(value, out);
+        return new DemaFilter1D(alpha, newValue, ema1, ema2);
     }
 }

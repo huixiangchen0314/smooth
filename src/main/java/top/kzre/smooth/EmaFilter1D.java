@@ -1,33 +1,31 @@
 package top.kzre.smooth;
 
-public class EmaFilter1D implements Filter1D {
+public class EmaFilter1D extends Value1DWrapper implements Filter1D {
 
-    private static final EmaFilter1D INSTANCE = new EmaFilter1D();
+    private final double alpha;
+    private final Value1D prevValue; // 存储上一次的输入和输出（主要使用 prevValue.getValue() 作为上一次输出）
 
-    private EmaFilter1D() {}
-
-    public static EmaFilter1D instance() {
-        return INSTANCE;
+    private EmaFilter1D(double alpha, Value1D value, Value1D prevValue) {
+        super(value);
+        this.alpha = alpha;
+        this.prevValue = prevValue;
     }
 
-    public static FilterState newState(double alpha, double initialValue) {
-        return new State(alpha, initialValue);
+    /**
+     * 创建具有指定平滑因子和初始值的 EMA 滤波器。
+     * 初始滤波输出等于初始值。
+     */
+    public static EmaFilter1D newInstance(double alpha, double initialValue) {
+        Value1D init = new DefaultValue1D(initialValue, initialValue);
+        return new EmaFilter1D(alpha, init, init);
     }
 
     @Override
-    public double filter(double value, FilterState state) {
-        State s = (State) state;
-        s.last = s.alpha * value + (1.0 - s.alpha) * s.last;
-        return s.last;
-    }
-
-    public static class State implements FilterState {
-        final double alpha;
-        double last;
-
-        State(double alpha, double initial) {
-            this.alpha = alpha;
-            this.last = initial;
-        }
+    public EmaFilter1D filter(double value) {
+        double prevOut = prevValue.getValue();
+        double out = alpha * value + (1.0 - alpha) * prevOut;
+        Value1D newValue = new DefaultValue1D(value, out);
+        // 新的 prevValue 为旧的 value（即旧输入/输出）
+        return new EmaFilter1D(alpha, newValue, this.value);
     }
 }

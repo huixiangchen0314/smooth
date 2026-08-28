@@ -1,56 +1,39 @@
 package top.kzre.smooth;
 
-public class RateLimiterFilter2D implements Filter2D {
+public class RateLimiterFilter2D extends Value2DWrapper implements Filter2D {
 
-    private static final RateLimiterFilter2D INSTANCE = new RateLimiterFilter2D();
+    private final double maxStep;
+    private final double lastX;
+    private final double lastY;
 
-    private RateLimiterFilter2D() {}
-
-    public static RateLimiterFilter2D instance() {
-        return INSTANCE;
+    private RateLimiterFilter2D(Value2D value,
+                                double maxStep,
+                                double lastX, double lastY) {
+        super(value);
+        this.maxStep = maxStep;
+        this.lastX = lastX;
+        this.lastY = lastY;
     }
 
-    public static FilterState newState(double maxStep) {
-        return new Rate2DState(maxStep);
+    public static RateLimiterFilter2D newInstance(double maxStep, double initX, double initY) {
+        DefaultValue2D init = new DefaultValue2D(initX, initY, 0.0);
+        return new RateLimiterFilter2D(init, maxStep, initX, initY);
     }
 
     @Override
-    public double filter(double x, double y, FilterState state) {
-        Rate2DState s = (Rate2DState) state;
-        if (Double.isNaN(s.lastX)) {
-            s.lastX = x;
-            s.lastY = y;
-            s.filteredX = x;
-            s.filteredY = y;
-            return 0.0;
-        }
-        double dx = x - s.lastX;
-        double dy = y - s.lastY;
+    public RateLimiterFilter2D filter(double x, double y) {
+        double dx = x - lastX;
+        double dy = y - lastY;
         double dist = Math.hypot(dx, dy);
-        if (dist > s.maxStep) {
-            double factor = s.maxStep / dist;
+        if (dist > maxStep) {
+            double factor = maxStep / dist;
             dx *= factor;
             dy *= factor;
         }
-        s.lastX += dx;
-        s.lastY += dy;
-        s.filteredX = s.lastX;
-        s.filteredY = s.lastY;
-        return Math.hypot(dx, dy);
-    }
-
-    public static class Rate2DState implements FilterState {
-        final double maxStep;
-        double lastX, lastY;
-        double filteredX, filteredY;
-
-        Rate2DState(double maxStep) {
-            this.maxStep = maxStep;
-            this.lastX = Double.NaN;
-            this.lastY = Double.NaN;
-        }
-
-        public double getFilteredX() { return filteredX; }
-        public double getFilteredY() { return filteredY; }
+        double newLastX = lastX + dx;
+        double newLastY = lastY + dy;
+        double speed = Math.hypot(dx, dy);
+        DefaultValue2D newValue = new DefaultValue2D(x, y, speed);
+        return new RateLimiterFilter2D(newValue, maxStep, newLastX, newLastY);
     }
 }

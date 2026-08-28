@@ -1,5 +1,5 @@
 package top.kzre.smooth;
 
-public interface Filter2D {
-    double filter(double x, double y, FilterState state);
+public interface Filter2D extends Value2D {
+    Filter2D filter(double x, double y);
 }
